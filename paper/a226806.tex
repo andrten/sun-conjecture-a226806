@@ -1,0 +1,305 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amssymb,amsmath,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Sset}{\mathcal{S}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{Primitive sums of numbers of the form $2^j+4^k$:\\ a proof of a conjecture of Z.-W.~Sun}
+\author{andrten}
+\date{\today}
+
+\begin{document}
+
+\begin{abstract}
+Let $\Sset=\{2^j+4^k : j,k\ge 0\}$ (OEIS A226806). In 2023 Z.-W.~Sun conjectured that every
+integer $n>1$ other than $4$ is a sum of distinct elements of $\Sset$, no one of which divides another.
+We prove this conjecture. The proof combines three elementary observations (closure of $\Sset$ under
+multiplication by $4$, a divisibility criterion for numbers $2^a+1$, and a lemma for gluing a few
+large ``top'' summands onto a scaled-down representation) with a small covering certificate of
+$33$ patterns and an explicit table of representations for $n<67$. Both finite checks are short
+enough to be verified by hand, and we provide scripts that verify them automatically.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+For a set $A$ of positive integers, call a finite set $R\subseteq A$ \emph{primitive} if no element of
+$R$ divides another, and say that $n$ has a \emph{primitive representation} over $A$ if $n=\sum_{r\in R} r$
+for some primitive $R\subseteq A$. In 2023 Z.-W.~Sun posted a family of conjectures to the OEIS
+asserting that for various sparse sets $A$, all but finitely many $n$ have primitive representations.
+One of them concerns
+\[
+  \Sset=\{2^j+4^k : j,k\in\N\} = \{2,3,5,6,8,9,12,17,18,20,24,\dots\}.
+\]
+
+\begin{theorem}[conjectured by Sun {\cite{oeis}}]\label{thm:main}
+Every integer $n\ge 1$ with $n\notin\{1,4\}$ has a primitive representation over $\Sset$.
+\end{theorem}
+
+The exceptions are genuine: the only elements of $\Sset$ not exceeding $4$ are $2$ and $3$, whose
+possible sums are $2,3,5$.
+
+The proof is by strong induction on $n$. Multiples of $4$ are handled by scaling
+(Lemma~\ref{lem:scale}). For $n\not\equiv 0\pmod 4$ we write $n=\sum P+4m$, where $P$ is a small set of
+large summands of $2$-adic valuation at most $1$, and $m$ is small enough that a representation of $m$,
+scaled by $4$, cannot interact with $P$ by divisibility (Lemma~\ref{lem:glue}). Finding such a $P$ for
+every $n$ is reduced, by a self-similarity of the problem under $n\mapsto 4n$, to a finite covering
+problem (Proposition~\ref{prop:cert}, Table~\ref{tab:patterns}).
+
+\section{Arithmetic of $\Sset$}
+
+Every positive integer $x$ is uniquely $x=2^{v}u$ with $u$ odd; we write $v=\nu_2(x)$ and call $u$
+the odd part of $x$. If $j=2k$ then $2^j+4^k=2^{2k+1}$. Otherwise
+$2^j+4^k=2^{v}(2^{g}+1)$ with $v=\min(j,2k)$ and $g=|j-2k|\ge1$. We call $g$ the \emph{gap}.
+
+\begin{lemma}\label{lem:scale}
+$4\Sset\subseteq\Sset$. Consequently, if $R$ is a primitive representation of $n$ then $4R$ is a
+primitive representation of $4n$.
+\end{lemma}
+\begin{proof}
+$4(2^j+4^k)=2^{j+2}+4^{k+1}$, and $a\mid b\iff 4a\mid 4b$.
+\end{proof}
+
+\begin{lemma}\label{lem:div}
+Let $a,b\ge1$. Then $(2^a+1)\mid(2^b+1)$ if and only if $b/a$ is an odd integer. Hence, for $v,w\ge0$,
+$2^v(2^a+1)\mid 2^w(2^b+1)$ if and only if $v\le w$ and $b/a$ is an odd integer.
+\end{lemma}
+\begin{proof}
+Let $M=2^a+1\ge3$. Then $2^a\equiv-1\pmod M$, so $2^{2a}\equiv1$. For $0<t\le a$ we have
+$1<2^t<M$, and for $a<t<2a$ we have $2^t\equiv-2^{t-a}\not\equiv1$. So $2$ has order exactly $2a$
+modulo $M$. If $M\mid 2^b+1$ then $2^{2b}\equiv1$, so $2a\mid 2b$. Writing $b=qa$, we get
+$-1\equiv2^b\equiv(-1)^q$, so $q$ is odd. Conversely, if $q$ is odd then
+$x+1\mid x^q+1$ with $x=2^a$. The second statement follows because the odd parts and valuations must
+divide separately.
+\end{proof}
+
+\begin{definition}
+The \emph{top elements} are
+\[
+  O_d=2^d+1=2^d+4^0\quad(d\ge2),\qquad
+  V_d=2(2^d+1)=2^1+4^{(d+1)/2}\quad(d\ge1\text{ odd}),
+\]
+both in $\Sset$, with $\nu_2(O_d)=0$ and $\nu_2(V_d)=1$. We assign to them:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & power $p$ & constant $c$ & gap \\
+\midrule
+$O_d$ & $2^d$ & $1$ & $d$\\
+$V_d$ & $2^{d+1}$ & $2$ & $d$\\
+\bottomrule
+\end{tabular}
+\end{center}
+so that each top element equals $p+c$ with $4\mid p$. A \emph{pattern} is a finite set $P$ of top
+elements with pairwise distinct gaps such that $\max\mathrm{gap}<3\min\mathrm{gap}$. For a pattern put
+\[
+  \kappa(P)=\sum_{x\in P}c(x),\qquad \Pi(P)=\tfrac14\sum_{x\in P}p(x)\in\N,\qquad G(P)=\min_{x\in P}\mathrm{gap}(x),
+\]
+so that $\sum_{x\in P}x=4\Pi(P)+\kappa(P)$.
+\end{definition}
+
+\begin{lemma}\label{lem:pattern}
+Every pattern is primitive. If $P$ is a pattern, then so is the set $P^{+}$ obtained by replacing each
+$O_d$ by $O_{d+2}$ and each $V_d$ by $V_{d+2}$. Moreover $\kappa(P^+)=\kappa(P)$,
+$\Pi(P^+)=4\Pi(P)$ and $G(P^+)=G(P)+2$.
+\end{lemma}
+\begin{proof}
+An odd number cannot be divisible by an even one, so $V_b\nmid O_a$. Every other divisibility between
+top elements with gaps $a\le b$ requires $b/a$ to be an odd integer (Lemma~\ref{lem:div}). That is
+impossible: $b/a=1$ is excluded because gaps are distinct, and $b/a\ge3$ is excluded by the
+gap-ratio condition. For $P^+$: $d+2$ is odd when $d$ is, gaps stay distinct, and $b<3a$ implies
+$b+2<3(a+2)$. The identities are immediate.
+\end{proof}
+
+\begin{lemma}[gluing]\label{lem:glue}
+Let $P$ be a pattern and let $R$ be a primitive representation over $\Sset$ of an integer $m$ with
+$0\le m<2^{G(P)}$ (with $R=\varnothing$ if $m=0$). Then $P\cup4R$ is a primitive representation over
+$\Sset$ of $4\Pi(P)+\kappa(P)+4m$.
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:scale}, $4R\subseteq\Sset$ is primitive, and $P$ is primitive by
+Lemma~\ref{lem:pattern}. Elements of $4R$ have valuation $\ge2$, and elements of $P$ have valuation
+$\le1$. So the two sets are disjoint, and no element of $4R$ divides an element of $P$. Every $r\in R$
+satisfies $r\le m<2^{G}$, so the odd part of $4r$ is either $1$ or $2^g+1$ with $2^g<2^G$, i.e.\ $g<G$.
+The odd part of an element of $P$ is $2^d+1$ with $d\ge G$, which is larger than the odd part of $4r$
+and so cannot divide it. Hence no element of $P$ divides an element of $4R$. The sum is as stated.
+\end{proof}
+
+\section{The covering certificate}
+
+Fix $A=16$.
+
+\begin{proposition}\label{prop:cert}
+For each $\kappa\in\{1,2,3\}$ and each integer $w\in[16,64)$ there is a pattern $P$ with
+$\kappa(P)=\kappa$ and
+\[
+  w=\Pi(P)+o,\qquad o\in[2,2^{G(P)})\setminus\{4\}. \tag{$\ast$}
+\]
+\end{proposition}
+\begin{proof}
+Table~\ref{tab:patterns} lists $4$, $10$ and $19$ patterns for $\kappa=1,2,3$. Each one is a pattern:
+its gaps are distinct and satisfy $\max<3\min$, and every $V_d$ has $d$ odd. A pattern covers the
+interval $\Pi(P)+[2,2^{G(P)})$, shown in the last column, with the single point $\Pi(P)+4$ removed.
+A direct check shows that, for each $\kappa$, every $w\in[16,64)$ is covered. The script
+\texttt{proof\_check.py} performs this check.
+
+For example, take $\kappa=1$. The intervals $[6,20)$, $[10,40)$, $[18,80)$ and $[34,160)$ cover
+$[16,64)$. The removed points $8,12,20,36$ are handled as follows: $12$ is covered by $\{O_4\}$, $20$ by
+$\{O_5\}$, and $36$ by $\{O_5\}$ and $\{O_6\}$. The point $8$ lies outside the window.
+\end{proof}
+
+\begin{proposition}\label{prop:all}
+For each $\kappa\in\{1,2,3\}$, every integer $w\ge 16$ admits a pattern $P$ with $\kappa(P)=\kappa$
+satisfying $(\ast)$.
+\end{proposition}
+\begin{proof}
+We show by induction on $t\ge0$ that the statement holds for $w\in[4^tA,4^{t+1}A)$. The case $t=0$ is
+Proposition~\ref{prop:cert}. Let $w'\in[4^{t+1}A,4^{t+2}A)$ and write $w'=4w_0+j$ with
+$0\le j\le3$, so that $w_0\in[4^tA,4^{t+1}A)$. By the induction hypothesis $w_0=\Pi(P)+o$ with $P$ as in
+$(\ast)$. By Lemma~\ref{lem:pattern}, $P^+$ is a pattern with $\kappa(P^+)=\kappa$, and
+\[
+  w'=4\Pi(P)+4o+j=\Pi(P^+)+o',\qquad o'=4o+j.
+\]
+Since $2\le o<2^{G(P)}$ we get $8\le o'\le 4(2^{G(P)}-1)+3<2^{G(P^+)}$. In particular $o'\ne4$, so
+$(\ast)$ holds for $w'$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}
+We use strong induction on $n$.
+
+\emph{Base case.} For every $n<67$ with $n\notin\{1,4\}$, Table~\ref{tab:base} gives a primitive
+representation over $\Sset$. Each entry can be checked by hand, and \texttt{base\_case.py} checks
+them automatically.
+
+\emph{Inductive step.} Let $n\ge67$ and assume the claim for all smaller integers.
+\begin{itemize}
+\item If $4\mid n$, then $n/4\ge17$ has a primitive representation $R$, and $4R$ represents $n$
+by Lemma~\ref{lem:scale}.
+\item Otherwise let $\kappa\in\{1,2,3\}$ be the residue of $n$ modulo $4$, and put
+$w=(n-\kappa)/4\ge16$. By Proposition~\ref{prop:all} there is a pattern $P$ with $\kappa(P)=\kappa$ and
+$w=\Pi(P)+o$, where $o\in[2,2^{G(P)})\setminus\{4\}$. Since $o<n$ and $o\notin\{1,4\}$, $o$ has a
+primitive representation $R$. As $o<2^{G(P)}$, Lemma~\ref{lem:glue} shows that $P\cup4R$ is a
+primitive representation of $4\Pi(P)+\kappa+4o=4w+\kappa=n$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+The proof is constructive, and it yields an algorithm that runs in time polynomial in $\log n$. The
+script \texttt{construct.py} implements it. We ran it on every $n<20000$ and on several hundred
+integers up to $10^{80}$, and in each case the output was independently verified to be a primitive
+representation over $\Sset$. Independently, an exhaustive search confirmed the theorem for all
+$n\le3\cdot10^6$.
+\end{remark}
+
+\begin{remark}
+The method relies on the self-similarity $4\Sset\subseteq\Sset$. Sun's companion conjectures for
+$\{2^a+5^b\}$, $\{3^a+4^b\}$, $\{4^a+5^b\}$, $\{3^j+6^k\}$, $\{2^a5^b+1\}$, and for partition-type
+sequences lack an obvious analogue. For those we only report extended numerical verification: no
+counterexample below $3\cdot10^6$ (below $10^7$ for $\{p(k)+2\}$).
+\end{remark}
+
+\begin{table}[p]
+\caption{Primitive representations over $\Sset$ for all $n<67$, $n\notin\{1,4\}$.}\label{tab:base}
+\small
+\begin{tabular}{rl@{\qquad}rl@{\qquad}rl}
+\toprule
+$n$ & representation & $n$ & representation & $n$ & representation\\
+\midrule
+$2$ & $2$ & $3$ & $3$ & $5$ & $5$ \\
+$6$ & $6$ & $7$ & $5+2$ & $8$ & $8$ \\
+$9$ & $9$ & $10$ & $5+3+2$ & $11$ & $9+2$ \\
+$12$ & $12$ & $13$ & $8+5$ & $14$ & $9+5$ \\
+$15$ & $9+6$ & $16$ & $9+5+2$ & $17$ & $17$ \\
+$18$ & $18$ & $19$ & $17+2$ & $20$ & $20$ \\
+$21$ & $12+9$ & $22$ & $17+5$ & $23$ & $20+3$ \\
+$24$ & $24$ & $25$ & $17+8$ & $26$ & $20+6$ \\
+$27$ & $17+5+3+2$ & $28$ & $20+8$ & $29$ & $24+5$ \\
+$30$ & $18+12$ & $31$ & $20+8+3$ & $32$ & $32$ \\
+$33$ & $33$ & $34$ & $20+8+6$ & $35$ & $33+2$ \\
+$36$ & $36$ & $37$ & $32+5$ & $38$ & $33+5$ \\
+$39$ & $33+6$ & $40$ & $33+5+2$ & $41$ & $36+5$ \\
+$42$ & $33+9$ & $43$ & $32+6+5$ & $44$ & $36+8$ \\
+$45$ & $33+12$ & $46$ & $33+8+5$ & $47$ & $33+9+5$ \\
+$48$ & $48$ & $49$ & $36+8+5$ & $50$ & $33+17$ \\
+$51$ & $33+18$ & $52$ & $33+17+2$ & $53$ & $48+5$ \\
+$54$ & $33+12+9$ & $55$ & $33+17+5$ & $56$ & $36+20$ \\
+$57$ & $48+9$ & $58$ & $36+17+5$ & $59$ & $33+20+6$ \\
+$60$ & $36+24$ & $61$ & $36+17+8$ & $62$ & $48+9+5$ \\
+$63$ & $33+18+12$ & $64$ & $36+20+8$ & $65$ & $65$ \\
+$66$ & $66$ & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[p]
+\caption{The covering certificate of Proposition~\ref{prop:cert}. Each pattern $P$ covers the
+$w$ in the last column, except $w=\Pi(P)+4$.}\label{tab:patterns}
+\small
+\begin{tabular}{clccc}
+\toprule
+$\kappa$ & $P$ & $\Pi(P)$ & $G(P)$ & $\Pi(P)+[2,2^{G(P)})$\\
+\midrule
+$1$ & $\{O_{4}\}$ & $4$ & $4$ & $[6,20)$ \\
+$1$ & $\{O_{5}\}$ & $8$ & $5$ & $[10,40)$ \\
+$1$ & $\{O_{6}\}$ & $16$ & $6$ & $[18,80)$ \\
+$1$ & $\{O_{7}\}$ & $32$ & $7$ & $[34,160)$ \\
+$2$ & $\{O_{3}, O_{5}\}$ & $10$ & $3$ & $[12,18)$ \\
+$2$ & $\{O_{4}, O_{5}\}$ & $12$ & $4$ & $[14,28)$ \\
+$2$ & $\{V_{5}\}$ & $16$ & $5$ & $[18,48)$ \\
+$2$ & $\{O_{3}, O_{6}\}$ & $18$ & $3$ & $[20,26)$ \\
+$2$ & $\{O_{4}, O_{6}\}$ & $20$ & $4$ & $[22,36)$ \\
+$2$ & $\{O_{5}, O_{6}\}$ & $24$ & $5$ & $[26,56)$ \\
+$2$ & $\{O_{3}, O_{7}\}$ & $34$ & $3$ & $[36,42)$ \\
+$2$ & $\{O_{4}, O_{7}\}$ & $36$ & $4$ & $[38,52)$ \\
+$2$ & $\{O_{5}, O_{7}\}$ & $40$ & $5$ & $[42,72)$ \\
+$2$ & $\{O_{6}, O_{7}\}$ & $48$ & $6$ & $[50,112)$ \\
+$3$ & $\{O_{5}, V_{3}\}$ & $12$ & $3$ & $[14,20)$ \\
+$3$ & $\{O_{2}, O_{4}, O_{5}\}$ & $13$ & $2$ & $[15,17)$ \\
+$3$ & $\{O_{3}, O_{4}, O_{5}\}$ & $14$ & $3$ & $[16,22)$ \\
+$3$ & $\{O_{2}, V_{5}\}$ & $17$ & $2$ & $[19,21)$ \\
+$3$ & $\{O_{3}, V_{5}\}$ & $18$ & $3$ & $[20,26)$ \\
+$3$ & $\{O_{6}, V_{3}\}$ & $20$ & $3$ & $[22,28)$ \\
+$3$ & $\{O_{4}, V_{5}\}$ & $20$ & $4$ & $[22,36)$ \\
+$3$ & $\{O_{3}, O_{4}, O_{6}\}$ & $22$ & $3$ & $[24,30)$ \\
+$3$ & $\{O_{3}, O_{5}, O_{6}\}$ & $26$ & $3$ & $[28,34)$ \\
+$3$ & $\{O_{4}, O_{5}, O_{6}\}$ & $28$ & $4$ & $[30,44)$ \\
+$3$ & $\{O_{6}, V_{5}\}$ & $32$ & $5$ & $[34,64)$ \\
+$3$ & $\{O_{7}, V_{3}\}$ & $36$ & $3$ & $[38,44)$ \\
+$3$ & $\{O_{3}, O_{4}, O_{7}\}$ & $38$ & $3$ & $[40,46)$ \\
+$3$ & $\{O_{3}, O_{5}, O_{7}\}$ & $42$ & $3$ & $[44,50)$ \\
+$3$ & $\{O_{4}, O_{5}, O_{7}\}$ & $44$ & $4$ & $[46,60)$ \\
+$3$ & $\{O_{7}, V_{5}\}$ & $48$ & $5$ & $[50,80)$ \\
+$3$ & $\{O_{3}, O_{6}, O_{7}\}$ & $50$ & $3$ & $[52,58)$ \\
+$3$ & $\{O_{4}, O_{6}, O_{7}\}$ & $52$ & $4$ & $[54,68)$ \\
+$3$ & $\{O_{5}, O_{6}, O_{7}\}$ & $56$ & $5$ & $[58,88)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{Code availability}
+The scripts \texttt{proof\_check.py}, \texttt{base\_case.py} and \texttt{construct.py} accompany
+this note. They need only Python~3, with no other dependencies.
+
+\section*{Acknowledgements}
+The argument and the accompanying code were developed with the assistance of an AI system (Claude, Anthropic).
+
+\begin{thebibliography}{9}
+\bibitem{oeis}
+Z.-W.~Sun, comment in OEIS sequence A226806, \emph{The On-Line Encyclopedia of Integer Sequences},
+May 2023, \url{https://oeis.org/A226806}.
+\end{thebibliography}
+
+\end{document}
