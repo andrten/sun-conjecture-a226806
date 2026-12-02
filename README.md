@@ -1,10 +1,5 @@
 # A proof of Z.-W. Sun's conjecture on primitive sums of 2^j + 4^k (OEIS A226806)
 
-> **Status:** preprint, not yet peer reviewed. The proof is computer-assisted, but the finite
-> parts are small enough to check by hand: a covering certificate of 33 patterns and a table of
-> representations for n < 67. Independent verification is welcome. If you find a problem, please
-> open an issue.
-
 ## Theorem
 
 Every positive integer n other than 1 and 4 is a sum of distinct numbers of the form
