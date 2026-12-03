@@ -45,7 +45,3 @@ python construct.py 12345    # prints a representation of 12345
 ## Acknowledgements
 
 The argument and code were developed with the assistance of an AI system (Claude, Anthropic).
-
-## License
-
-Code: MIT (see `LICENSE`). Paper: CC BY 4.0 (see `LICENSE-paper`).
